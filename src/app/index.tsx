@@ -1,3 +1,5 @@
+import { useAuth } from '@/context/auth-provider';
+import SignIn from '@/screens/SignIn';
 import React, { useState } from 'react';
 import {
   StyleSheet,
@@ -14,7 +16,7 @@ import Svg, { Path, Line, Circle, G } from 'react-native-svg';
 
 export default function App() {
   // Authentication State
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { isAuthenticated, logout } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -58,42 +60,7 @@ export default function App() {
 
   // --- AUTHENTICATION SCREEN ---
   if (!isAuthenticated) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.authBox}>
-          <Text style={styles.title}>Vehicle Inspector</Text>
-          <Text style={styles.subtitle}>Sign in to inspect</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Username"
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => {
-              if (username && password) {
-                setIsAuthenticated(true);
-              } else {
-                Alert.alert('Error', 'Please enter username and password');
-              }
-            }}
-          >
-            <Text style={styles.buttonText}>Log In</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
+    return <SignIn />
   }
 
   // --- MAIN APP SCREEN ---
@@ -103,9 +70,8 @@ export default function App() {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Car Inspector</Text>
         <TouchableOpacity
-          style={styles.logoutBtn}
           onPress={() => {
-            setIsAuthenticated(false);
+            logout();
             setAnnotations([]);
           }}
         >
@@ -258,46 +224,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',
-  },
-  authBox: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#0F172A',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#64748B',
-    textAlign: 'center',
-    marginBottom: 32,
-  },
-  input: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    fontSize: 16,
-    marginBottom: 16,
-  },
-  button: {
-    backgroundColor: '#2563EB',
-    paddingVertical: 14,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 16,
   },
   header: {
     flexDirection: 'row',
