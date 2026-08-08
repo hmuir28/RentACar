@@ -1,11 +1,25 @@
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, {
+  createContext,
+  useState,
+  useContext,
+  ReactNode,
+  useEffect,
+  useMemo,
+} from 'react';
+
+import {
+  signInWithEmail,
+  signOutCurrentUser,
+  subscribeToAuthChanges,
+} from '@/lib/firebase/auth';
 
 // Create Context
 interface AuthContextType {
   isAuthenticated: boolean;
-  user: { username: string; password: string } | null;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
+  isInitializing: boolean;
+  user: { uid: string; email: string | null } | null;
+  login: (email: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -13,30 +27,43 @@ const AuthContext = createContext<AuthContextType | null>(null);
 // Create Provider Component
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [user, setUser] = useState<{ username: string; password: string } | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [user, setUser] = useState<{ uid: string; email: string | null } | null>(null);
 
-  const login = (username: string, password: string) => {
-    // Perform validation / API calls here
-    if (username && password) {
-      setIsAuthenticated(true);
-      setUser({ username, password });
+  useEffect(() => {
+    const unsubscribe = subscribeToAuthChanges((firebaseUser) => {
+      if (firebaseUser) {
+        setUser({ uid: firebaseUser.uid, email: firebaseUser.email });
+        setIsAuthenticated(true);
+      } else {
+        setUser(null);
+        setIsAuthenticated(false);
+      }
+      setIsInitializing(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    try {
+      await signInWithEmail(email, password);
       return true;
+    } catch {
+      return false;
     }
-    return false;
   };
 
-  const logout = () => {
-    setIsAuthenticated(false);
-    setUser(null);
+  const logout = async () => {
+    await signOutCurrentUser();
   };
 
-  const value: AuthContextType = { isAuthenticated, user, login, logout };
-
-  return React.createElement(
-    AuthContext.Provider,
-    { value },
-    children
+  const value: AuthContextType = useMemo(
+    () => ({ isAuthenticated, isInitializing, user, login, logout }),
+    [isAuthenticated, isInitializing, user]
   );
+
+  return React.createElement(AuthContext.Provider, { value }, children);
 };
 
 // Custom Hook for clean consumption

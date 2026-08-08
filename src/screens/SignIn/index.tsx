@@ -5,7 +5,7 @@ import { useAuth } from '@/context/auth-provider';
 
 export default function SignIn() {
   const { login } = useAuth();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   
   return (
@@ -16,10 +16,11 @@ export default function SignIn() {
 
           <TextInput
             style={styles.input}
-            placeholder="Username"
-            value={username}
-            onChangeText={setUsername}
+            placeholder="Email"
+            value={email}
+            onChangeText={setEmail}
             autoCapitalize="none"
+            keyboardType="email-address"
           />
           <TextInput
             style={styles.input}
@@ -31,11 +32,14 @@ export default function SignIn() {
 
           <TouchableOpacity
             style={styles.button}
-            onPress={() => {
-              if (username && password) {
-                login(username, password);
+            onPress={async () => {
+              if (email && password) {
+                const success = await login(email, password);
+                if (!success) {
+                  Alert.alert('Error', 'Invalid email or password');
+                }
               } else {
-                Alert.alert('Error', 'Please enter username and password');
+                Alert.alert('Error', 'Please enter email and password');
               }
             }}
           >

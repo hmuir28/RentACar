@@ -17,8 +17,6 @@ import Svg, { Path, Line, Circle, G } from 'react-native-svg';
 export default function App() {
   // Authentication State
   const { isAuthenticated, logout } = useAuth();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
 
   // Car Annotations State
   const [modalVisible, setModalVisible] = useState(false);
