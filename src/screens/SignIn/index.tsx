@@ -3,7 +3,11 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from "reac
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from '@/context/auth-provider';
 
-export default function SignIn() {
+interface Props {
+  onNavigateToSignUp: () => void;
+}
+
+export default function SignIn({ onNavigateToSignUp }: Props) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +48,10 @@ export default function SignIn() {
             }}
           >
             <Text style={styles.buttonText}>Log In</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.link} onPress={onNavigateToSignUp}>
+            <Text style={styles.linkText}>Don't have an account? <Text style={styles.linkBold}>Sign up</Text></Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -94,5 +102,17 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+  link: {
+    marginTop: 20,
+    alignItems: 'center',
+  },
+  linkText: {
+    fontSize: 14,
+    color: '#64748B',
+  },
+  linkBold: {
+    color: '#2563EB',
+    fontWeight: '600',
   },
 });

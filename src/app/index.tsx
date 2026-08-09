@@ -1,5 +1,6 @@
 import { useAuth } from '@/context/auth-provider';
 import SignIn from '@/screens/SignIn';
+import SignUp from '@/screens/SignUp';
 import React, { useState } from 'react';
 import {
   StyleSheet,
@@ -10,22 +11,24 @@ import {
   Modal,
   SafeAreaView,
   FlatList,
-  Alert
+  Alert,
+  GestureResponderEvent,
 } from 'react-native';
 import Svg, { Path, Line, Circle, G } from 'react-native-svg';
 
 export default function App() {
   // Authentication State
   const { isAuthenticated, logout } = useAuth();
+  const [showSignUp, setShowSignUp] = useState(false);
 
   // Car Annotations State
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedCoords, setSelectedCoords] = useState(null);
+  const [selectedCoords, setSelectedCoords] = useState<{ x: number; y: number } | null>(null);
   const [description, setDescription] = useState('');
-  const [annotations, setAnnotations] = useState([]);
+  const [annotations, setAnnotations] = useState<{ id: string; x: number; y: number; text: string }[]>([]);
 
   // --- Handle Touch on SVG ---
-  const handleSvgTouch = (event) => {
+  const handleSvgTouch = (event: GestureResponderEvent) => {
     const { locationX, locationY } = event.nativeEvent;
 
     // Guard against undefined/NaN values
@@ -43,11 +46,13 @@ export default function App() {
       return;
     }
 
+    if (!selectedCoords) return;
     setAnnotations((prev) => [
       ...prev,
       {
         id: Date.now().toString(),
-        ...selectedCoords,
+        x: selectedCoords.x,
+        y: selectedCoords.y,
         text: description,
       },
     ]);
@@ -58,7 +63,10 @@ export default function App() {
 
   // --- AUTHENTICATION SCREEN ---
   if (!isAuthenticated) {
-    return <SignIn />
+    if (showSignUp) {
+      return <SignUp onNavigateToSignIn={() => setShowSignUp(false)} />;
+    }
+    return <SignIn onNavigateToSignUp={() => setShowSignUp(true)} />;
   }
 
   // --- MAIN APP SCREEN ---

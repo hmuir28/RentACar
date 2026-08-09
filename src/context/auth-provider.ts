@@ -10,6 +10,7 @@ import React, {
 import {
   signInWithEmail,
   signOutCurrentUser,
+  signUpWithEmail,
   subscribeToAuthChanges,
 } from '@/lib/firebase/auth';
 
@@ -19,6 +20,7 @@ interface AuthContextType {
   isInitializing: boolean;
   user: { uid: string; email: string | null } | null;
   login: (email: string, password: string) => Promise<boolean>;
+  signUp: (email: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
 }
 
@@ -54,12 +56,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const signUp = async (email: string, password: string) => {
+    try {
+      await signUpWithEmail(email, password);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const logout = async () => {
     await signOutCurrentUser();
   };
 
   const value: AuthContextType = useMemo(
-    () => ({ isAuthenticated, isInitializing, user, login, logout }),
+    () => ({ isAuthenticated, isInitializing, user, login, signUp, logout }),
     [isAuthenticated, isInitializing, user]
   );
 
